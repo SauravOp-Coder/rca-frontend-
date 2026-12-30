@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Insurance Cost Predictor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #1e293b; padding: 2rem; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    h2 { margin-top: 0; color: #38bdf8; }
+    label { display: block; margin-top: 1rem; font-size: 0.9rem; color: #cbd5e1; }
+    input, select { width: 100%; padding: 0.6rem; margin-top: 0.3rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; }
+    button { width: 100%; margin-top: 1.5rem; padding: 0.75rem; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; font-size: 1rem; }
+    button:hover { background: #0ea5e9; }
+    #result { margin-top: 1.5rem; text-align: center; font-size: 1.25rem; font-weight: bold; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Insurance Cost Predictor</h2>
+    <label>Age <input type="number" id="age" value="35" min="18" max="100"></label>
+    <label>BMI <input type="number" id="bmi" value="28.5" step="0.1"></label>
+    <label>Children <input type="number" id="children" value="2" min="0" max="10"></label>
+    <label>Smoker
+      <select id="smoker_num"><option value="0">No</option><option value="1">Yes</option></select>
+    </label>
+    <label>Sex
+      <select id="sex_num"><option value="1">Male</option><option value="0">Female</option></select>
+    </label>
+    <button onclick="predict()">Predict Annual Charges</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Replace with your live Render URL after deploying backend
+    const API_URL = "https://rca-cie2-medical-insurance-mlr.onrender.com/predict";
+
+    async function predict() {
+      const resDiv = document.getElementById("result");
+      resDiv.innerText = "Calculating...";
+      const payload = {
+        age: Number(document.getElementById("age").value),
+        bmi: Number(document.getElementById("bmi").value),
+        children: Number(document.getElementById("children").value),
+        smoker_num: Number(document.getElementById("smoker_num").value),
+        sex_num: Number(document.getElementById("sex_num").value)
+      };
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        resDiv.innerText = `Estimated Cost: $${data.predicted_charges_usd.toLocaleString()}`;
+      } catch (e) {
+        resDiv.innerText = "Error connecting to API (check Render URL).";
+      }
+    }
+  </script>
+</body>
+</html>
